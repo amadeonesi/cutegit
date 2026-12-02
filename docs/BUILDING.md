@@ -70,7 +70,29 @@ GitHub accounts are kept in `~/.config/cutefish/cutegit-github.json` (mode
 `0600`) with the rest of the app's settings in
 `~/.config/cutefish/cutegit.conf`.
 
+## 3. Debian package
+
+```sh
+scripts/package-deb.sh
+```
+
+This builds a Release binary in `build-deb`, stages the executable, desktop
+entry, hicolor icons, man page and documentation, then writes an installable
+package to `dist/cutegit_<version>-1_<architecture>.deb`. It uses
+`dpkg-shlibdeps` (from `dpkg-dev`) to record the Cutefish toolkit and WebKit
+dependencies (when the embedded GitHub drawer is built) plus the normal system
+libraries, and declares `git` and `curl` as runtime dependencies.
+
+Install with:
+
+```sh
+sudo apt install ./dist/cutegit_1.0.0-1_amd64.deb
+```
+
 ## Uninstall
+
+For a package install, remove it with `sudo apt remove cutegit`. For a manual
+build, use:
 
 ```sh
 xargs -d '\n' sudo rm -f -- < build/install_manifest.txt

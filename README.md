@@ -21,6 +21,8 @@ Also by DeepSeek V4 Flash 1017, cus why not
 - Browse history and the diff of any commit.
 - Switch or create local branches from the branch control.
 - Fetch, pull and push the current branch.
+- Set or change the repository's `origin` remote from **Repository → Set Up Remote...**,
+  with a suggested GitHub URL for the active account.
 - Keep a short list of recent repositories and the last repository open at
   launch.
 - Set the Git author name and email, and the default clone folder, from
@@ -58,6 +60,15 @@ cutegit
 
 The app installs as `cutegit`, with `cutegit.desktop` and the CuteGit icons in
 the hicolor theme. It opens a Wayland window, so run it in a Cutefish session.
+
+To build an installable package instead:
+
+```sh
+scripts/package-deb.sh
+```
+
+The `.deb` is written to `dist/`. Install it with
+`sudo apt install ./dist/cutegit_1.0.0-1_amd64.deb`.
 
 `cutegit --help` and `cutegit --version` work without a session. Pass a
 repository path as an argument to open it directly.

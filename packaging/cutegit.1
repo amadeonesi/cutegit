@@ -1,0 +1,39 @@
+.TH CUTEGIT 1 "December 2026" "CuteGit 1.0.0" "User Commands"
+.SH NAME
+cutegit \- native Git client for Cutefish
+.SH SYNOPSIS
+.B cutegit
+[\fIOPTIONS\fR] [\fIREPOSITORY\fR]
+.SH DESCRIPTION
+.B CuteGit
+is a native Git client for the Cutefish desktop, built with cutefish-toolkit.
+It opens, clones and creates Git repositories, stages files, shows diffs,
+commits, browses history, manages branches, and fetches, pulls and pushes
+through Git. GitHub accounts can be added with a personal access token for
+GitHub repository setup, cloning and HTTPS authentication.
+.PP
+A repository path may be given as an argument. If none is given, CuteGit
+opens the most recent repository unless that behaviour is disabled in
+Preferences.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Display help.
+.TP
+.BR \-v ", " \-\-version
+Display version information.
+.TP
+.B \-\-welcome
+Open the welcome screen instead of the last repository.
+.SH FILES
+.TP
+.I ~/.config/cutefish/cutegit.conf
+Application preferences and recent repositories.
+.TP
+.I ~/.config/cutefish/cutegit-github.json
+GitHub account metadata and tokens, mode 0600. This file is user data and is
+not removed when the package is uninstalled.
+.SH SEE ALSO
+.BR git (1)
+.SH AUTHOR
+Amadeo Nesi
