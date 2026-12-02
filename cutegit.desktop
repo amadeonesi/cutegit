@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=CuteGit
+Comment=A native Git client for Cutefish
+Exec=cutegit
+Icon=cutegit
+Terminal=false
+Type=Application
+Categories=Development;RevisionControl;
+Keywords=git;github;repository;commit;branch;
+StartupNotify=true
+StartupWMClass=cutegit
