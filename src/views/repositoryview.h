@@ -17,6 +17,7 @@ class RoundImageButton;
 class SegmentedControl;
 }
 namespace cutegit {
+class ActionButton;
 class BranchPill;
 class ChangesPage;
 class DiffPanel;
@@ -53,6 +54,7 @@ public:
     std::function<void()> onPush;
     std::function<void()> onPreferences;
     std::function<void()> onGitHub;
+    std::function<void()> onConnectRemote;
     std::function<void(const Change&)> onDiscard;
 
 protected:
@@ -85,6 +87,7 @@ private:
     cutefish::ui::RoundImageButton* m_newBranch;
     cutefish::ui::Label* m_syncCaption;
     cutefish::ui::Label* m_syncDetail;
+    ActionButton* m_connectRemote;
     cutefish::ui::BusyIndicator* m_busy;
     cutefish::ui::RoundImageButton* m_fetchButton;
     cutefish::ui::RoundImageButton* m_pullButton;

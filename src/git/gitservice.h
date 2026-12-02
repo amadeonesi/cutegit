@@ -106,6 +106,7 @@ public:
     void push();
     void checkoutBranch(std::string branch);
     void createBranch(std::string branch);
+    void setRemote(std::string url, Completion done = {});
 
     void loadWorkingDiff(const Change& change, DiffCallback done);
     void loadCommitDiff(const Commit& commit, DiffCallback done);

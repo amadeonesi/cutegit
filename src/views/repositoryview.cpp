@@ -21,6 +21,7 @@
 #include "views/changespage.h"
 #include "views/diffpanel.h"
 #include "views/historypage.h"
+#include "widgets/actionbutton.h"
 #include "widgets/colors.h"
 #include "widgets/metrics.h"
 
@@ -224,6 +225,10 @@ RepositoryView::RepositoryView()
     m_syncDetail->setColor(ColorId::DisabledText);
     m_syncDetail->setElide(Label::Elide::Middle);
     m_syncDetail->setVerticallyCentered(true);
+    m_connectRemote = addChild<ActionButton>(tr("Connect Remote..."), "link",
+                                             ActionButton::Variant::Ghost);
+    m_connectRemote->setCompact(true);
+    m_connectRemote->onClicked = [this] { if (onConnectRemote) onConnectRemote(); };
     m_busy = addChild<BusyIndicator>();
     m_busy->setRunning(false);
     m_busy->setVisible(false);
@@ -371,6 +376,10 @@ void RepositoryView::updateBar()
     }
     m_syncDetail->setText(detail);
     m_syncDetail->setToolTip(detail);
+    const bool hasRemote = !m_state.remoteUrl.empty();
+    m_syncDetail->setVisible(hasRemote && !detail.empty());
+    m_connectRemote->setVisible(!hasRemote);
+    m_connectRemote->setEnabled(!m_state.loading && !m_state.busy);
 
     const bool loading = m_state.loading || m_state.busy;
     if (loading) {
@@ -383,7 +392,8 @@ void RepositoryView::updateBar()
     const bool ready = !m_state.loading && !m_state.busy;
     m_fetchButton->setEnabled(ready && !m_state.remoteUrl.empty());
     m_pullButton->setEnabled(ready && !m_state.upstream.empty());
-    m_pushButton->setEnabled(ready && !m_state.remoteUrl.empty() && !m_state.headBranch.empty());
+    m_pushButton->setEnabled(ready && !m_state.remoteUrl.empty() && !m_state.headBranch.empty()
+                             && m_state.hasHead);
 }
 
 void RepositoryView::updateTabs()
@@ -433,6 +443,9 @@ void RepositoryView::layout()
     m_newBranch->setGeometry({branchX + branchPillWidth + 4, 28, 28, 28});
     m_syncCaption->setGeometry({syncX, 12, std::max(0.0, busyLeft - syncX - 8), 14});
     m_syncDetail->setGeometry({syncX, 28, std::max(0.0, busyLeft - syncX - 8), 30});
+    const SizeF connectSize = m_connectRemote->sizeHint();
+    m_connectRemote->setGeometry({syncX, 27, std::min(connectSize.width, std::max(0.0, busyLeft - syncX - 8)),
+                                  connectSize.height});
     m_busy->setGeometry({busyLeft, 22, 22, 22});
 
     m_tabs->setGeometry({12, bar + 8, workspace - 24, 34});

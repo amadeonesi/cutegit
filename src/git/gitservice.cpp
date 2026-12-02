@@ -792,6 +792,27 @@ void GitService::checkoutBranch(std::string branch)
     runAction({"checkout", std::move(branch)}, tr("Switched branches."));
 }
 
+void GitService::setRemote(std::string url, Completion done)
+{
+    if (!canAct()) {
+        if (done)
+            done(false, tr("Wait for the current operation to finish."));
+        return;
+    }
+    url = normalizeCloneUrl(std::move(url));
+    if (url.empty()) {
+        if (done)
+            done(false, tr("Enter a remote URL."));
+        return;
+    }
+    std::vector<std::string> arguments;
+    if (m_state.remoteUrl.empty())
+        arguments = {"remote", "add", "origin", std::move(url)};
+    else
+        arguments = {"remote", "set-url", "origin", std::move(url)};
+    runAction(std::move(arguments), tr("Remote saved."), std::move(done));
+}
+
 void GitService::createBranch(std::string branch)
 {
     if (!canAct())

@@ -857,6 +857,91 @@ private:
 };
 
 
+RemoteDialog::RemoteDialog(Window* parent, std::string repository, std::string currentUrl,
+                           std::string suggestedUrl)
+    : m_dialog(parent, tr("Repository Remote"), 540)
+{
+    auto content = std::make_unique<Column>();
+    content->setSpacing(12);
+    addDescription(content.get(),
+                   tr("CuteGit fetches, pulls and pushes through the remote named origin. "
+                      "GitHub HTTPS URLs use the active GitHub account token."));
+    Label* repositoryLabel = content->addChild<Label>(repository);
+    repositoryLabel->setFontSize(12);
+    repositoryLabel->setWeight(600);
+    repositoryLabel->setColor(withAlpha(ColorId::Text, 0.75));
+    repositoryLabel->setElide(Label::Elide::Middle);
+
+    TextField* url = nullptr;
+    addGroup(content.get(), tr("Remote URL"), url);
+    m_url = url;
+    m_url->setPlaceholder(tr("https://github.com/owner/repository.git"));
+    m_url->setText(currentUrl.empty() ? suggestedUrl : currentUrl);
+    m_url->onAccepted = [this] { accept(); };
+
+    m_status = addStatus(content.get());
+    DialogButton* cancel = nullptr;
+    addActions(content.get(), cancel, m_save, tr("Save Remote"));
+    m_dialog.setContentView(std::move(content));
+
+    cancel->onClicked = [this] { close(); };
+    m_save->onClicked = [this] { accept(); };
+    m_dialog.onClosed = [this] { m_open = false; };
+}
+
+RemoteDialog::~RemoteDialog() = default;
+
+void RemoteDialog::show()
+{
+    m_open = true;
+    m_dialog.show();
+    m_url->setFocus(FocusReason::Keyboard);
+}
+
+void RemoteDialog::close()
+{
+    if (!m_open)
+        return;
+    m_open = false;
+    m_dialog.close();
+}
+
+void RemoteDialog::setBusy(bool busy)
+{
+    m_busy = busy;
+    m_url->setEnabled(!busy);
+    m_save->setEnabled(!busy);
+    m_save->setText(busy ? tr("Saving...") : tr("Save Remote"));
+    if (busy)
+        m_status->setText(tr("Saving the remote..."));
+    m_status->setColor(ColorId::DisabledText);
+}
+
+void RemoteDialog::setError(std::string message)
+{
+    setBusy(false);
+    m_status->setText(std::move(message));
+    m_status->setColor(ColorId::DestructiveAction);
+    m_status->setToolTip(m_status->text());
+}
+
+void RemoteDialog::accept()
+{
+    if (m_busy)
+        return;
+    const std::string url = trimText(m_url->text());
+    if (url.empty()) {
+        setError(tr("Enter a remote URL."));
+        m_url->setFocus(FocusReason::Keyboard);
+        return;
+    }
+    setBusy(true);
+    if (onSave)
+        onSave(url);
+    else
+        setError(tr("The remote cannot be saved."));
+}
+
 GitHubRepositoriesDialog::GitHubRepositoriesDialog(Window* parent, std::string login)
     : m_dialog(parent, tr("GitHub Repositories"), 620)
     , m_login(std::move(login))

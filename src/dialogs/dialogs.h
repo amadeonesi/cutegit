@@ -145,6 +145,32 @@ private:
 
 // Add, choose and remove GitHub accounts. Connecting adds a token; it is
 // validated by AppWindow before the dialog closes.
+class RemoteDialog
+{
+public:
+    RemoteDialog(cutefish::ui::Window* parent, std::string repository, std::string currentUrl,
+                 std::string suggestedUrl);
+    ~RemoteDialog();
+
+    void show();
+    void close();
+    bool isOpen() const { return m_open; }
+    void setBusy(bool busy);
+    void setError(std::string message);
+
+    std::function<void(std::string url)> onSave;
+
+private:
+    void accept();
+
+    cutefish::ui::DialogWindow m_dialog;
+    cutefish::ui::TextField* m_url;
+    cutefish::ui::Label* m_status;
+    cutefish::ui::DialogButton* m_save;
+    bool m_busy = false;
+    bool m_open = false;
+};
+
 class GitHubAccountDialog
 {
 public:

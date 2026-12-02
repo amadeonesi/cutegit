@@ -177,6 +177,7 @@ AppWindow::AppWindow()
     repository->onPush = [this] { m_git.push(); };
     repository->onPreferences = [this] { openPreferences(); };
     repository->onGitHub = [this] { toggleGitHubPanel(); };
+    repository->onConnectRemote = [this] { openRemoteDialog(); };
     repository->onDiscard = [this](const Change& change) { confirmDiscard(change); };
     repository->setWorkingDiffLoader([this](const Change& change, GitService::DiffCallback done) {
         m_git.loadWorkingDiff(change, std::move(done));
@@ -546,6 +547,7 @@ void AppWindow::buildMainMenu()
     m_pushItem = m_repositoryMenu->addItem(tr("Push"), [this] { m_git.push(); });
     m_refreshItem = m_repositoryMenu->addItem(tr("Refresh"), [this] { if (m_git.isOpen()) m_git.refresh(); },
                                               "Ctrl+R");
+    m_remoteItem = m_repositoryMenu->addItem(tr("Set Up Remote..."), [this] { openRemoteDialog(); });
     m_repositoryMenu->addSeparator();
     m_showInFolderItem = m_repositoryMenu->addItem(tr("Show in File Manager"), [this] { showInFileManager(); });
     m_repositoryMenu->addSeparator();
@@ -614,8 +616,9 @@ void AppWindow::updateMenus()
     const bool ready = repository && !state.loading && !state.busy;
     m_repositoryMenu->setItemEnabled(m_fetchItem, ready && !state.remoteUrl.empty());
     m_repositoryMenu->setItemEnabled(m_pullItem, ready && !state.upstream.empty());
-    m_repositoryMenu->setItemEnabled(m_pushItem, ready && !state.remoteUrl.empty());
+    m_repositoryMenu->setItemEnabled(m_pushItem, ready && !state.remoteUrl.empty() && state.hasHead);
     m_repositoryMenu->setItemEnabled(m_refreshItem, repository);
+    m_repositoryMenu->setItemEnabled(m_remoteItem, repository);
     m_repositoryMenu->setItemEnabled(m_showInFolderItem, repository);
     m_repositoryMenu->setItemEnabled(m_removeItem, repository);
     m_branchMenu->setItemEnabled(m_newBranchItem, ready);
@@ -865,6 +868,41 @@ void AppWindow::requestCommit(std::string summary, std::string description)
             m_repositoryView->changesPage()->clearComposer();
         else if (!message.empty())
             showToast(std::move(message), true);
+    });
+}
+
+void AppWindow::openRemoteDialog()
+{
+    if (!m_git.isOpen())
+        return;
+    if (m_remoteDialog && m_remoteDialog->isOpen()) {
+        m_remoteDialog->show();
+        return;
+    }
+    const RepositoryState& state = m_git.state();
+    std::string suggested;
+    if (state.remoteUrl.empty()) {
+        if (GitHubAccount* account = activeGitHubAccount())
+            suggested = "https://github.com/" + account->login + "/" + state.name + ".git";
+    } else {
+        suggested = state.remoteUrl;
+    }
+    m_remoteDialog = std::make_unique<RemoteDialog>(&m_window, state.name, state.remoteUrl, suggested);
+    m_remoteDialog->onSave = [this](std::string url) { saveRemote(std::move(url)); };
+    m_remoteDialog->show();
+}
+
+void AppWindow::saveRemote(std::string url)
+{
+    if (!m_remoteDialog)
+        return;
+    m_git.setRemote(std::move(url), [this](bool success, std::string message) {
+        if (!m_remoteDialog)
+            return;
+        if (success)
+            m_remoteDialog->close();
+        else
+            m_remoteDialog->setError(message);
     });
 }
 

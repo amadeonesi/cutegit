@@ -29,6 +29,7 @@ class GitHubPanel;
 class GitHubRepositoriesDialog;
 class NewRepositoryDialog;
 class PreferencesDialog;
+class RemoteDialog;
 class RepositoryView;
 class WelcomeView;
 }
@@ -68,6 +69,8 @@ private:
     void openPreferences();
     void openAbout();
     void removeCurrentRepository();
+    void openRemoteDialog();
+    void saveRemote(std::string url);
     void showRepositoryMenu(cutefish::ui::View* anchor);
     void showBranchMenu(cutefish::ui::View* anchor);
 
@@ -115,6 +118,7 @@ private:
     std::unique_ptr<CloneDialog> m_cloneDialog;
     std::unique_ptr<NewRepositoryDialog> m_newRepositoryDialog;
     std::unique_ptr<PreferencesDialog> m_preferencesDialog;
+    std::unique_ptr<RemoteDialog> m_remoteDialog;
     std::unique_ptr<GitHubAccountDialog> m_gitHubAccountDialog;
     std::unique_ptr<GitHubRepositoriesDialog> m_gitHubRepositoriesDialog;
 
@@ -128,6 +132,7 @@ private:
     size_t m_pullItem = 0;
     size_t m_pushItem = 0;
     size_t m_refreshItem = 0;
+    size_t m_remoteItem = 0;
     size_t m_showInFolderItem = 0;
     size_t m_removeItem = 0;
     size_t m_newBranchItem = 0;
