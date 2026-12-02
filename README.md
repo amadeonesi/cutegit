@@ -9,6 +9,7 @@ drawer.
 
 Made by [Amadeo Nesi](https://twitter.com/amadeonesi) ·
 [GitHub](https://github.com/amadeonesi.github.io/sitio).
+Also by DeepSeek V4 Flash 1017, cus why not
 
 ## What it does
 
